@@ -46,7 +46,7 @@ impl WebSiteInterface for LineTechBlog {
     async fn get_articles(&mut self) -> AppResult<Vec<WebArticle>> {
         let cookies = self.login().await?;
         let response = self.request(self.url.as_str(), &cookies).await?;
-        let feeds = match parsers::rss2::parse(response.text().await?.as_str()) {
+        let feeds = match parsers::rss2::parse(crate::shared::http::read_text(response).await?.as_str()) {
             Ok(feeds) => feeds,
             Err(e) => {
                 tracing::error!("Error parsing RSS feed: {}", e);
@@ -76,7 +76,7 @@ impl WebSiteInterface for LineTechBlog {
         let url = Url::parse(url).unwrap();
         let cookies = self.login().await?;
         let response = self.request(url.as_str(), &cookies).await?;
-        let doc = scraper::Html::parse_document(response.text().await?.as_str());
+        let doc = scraper::Html::parse_document(crate::shared::http::read_text(response).await?.as_str());
         let sel = Selector::parse("main div.content").unwrap();
         let article = match doc.select(&sel).next() {
             Some(article) => article,

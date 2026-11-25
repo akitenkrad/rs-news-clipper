@@ -1,5 +1,6 @@
 pub mod env;
 pub mod errors;
+pub mod http;
 pub mod id;
 pub mod keychain;
 pub mod logger;

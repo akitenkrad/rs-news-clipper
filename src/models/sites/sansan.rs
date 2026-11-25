@@ -46,7 +46,7 @@ impl WebSiteInterface for Sansan {
     async fn get_articles(&mut self) -> AppResult<Vec<WebArticle>> {
         let cookies = self.login().await?;
         let response = self.request(self.url.as_str(), &cookies).await?;
-        let feeds = match parsers::atom::parse(response.text().await?.as_str()) {
+        let feeds = match parsers::atom::parse(crate::shared::http::read_text(response).await?.as_str()) {
             Ok(feeds) => feeds,
             Err(e) => {
                 tracing::error!("Error parsing feed: {}", e);
@@ -76,7 +76,7 @@ impl WebSiteInterface for Sansan {
         let url = Url::parse(url).unwrap();
         let cookies = self.login().await?;
         let response = self.request(url.as_str(), &cookies).await?;
-        let document = scraper::Html::parse_document(response.text().await?.as_str());
+        let document = scraper::Html::parse_document(crate::shared::http::read_text(response).await?.as_str());
         let selector =
             scraper::Selector::parse("#main article div.entry-inner div.entry-content").unwrap();
         let article = match document.select(&selector).next() {

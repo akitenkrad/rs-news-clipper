@@ -89,12 +89,12 @@ impl WebSiteInterface for BleepingComputer {
 
     async fn get_articles(&mut self) -> AppResult<Vec<WebArticle>> {
         let response = self.request(self.url.as_str(), "").await?;
-        self.parse_feed(&response.text().await?)
+        self.parse_feed(&crate::shared::http::read_text(response).await?)
     }
 
     async fn parse_article(&mut self, url: &str) -> AppResult<(Html, Text)> {
         let response = self.request(url, "").await?;
-        self.extract_article(&response.text().await?)
+        self.extract_article(&crate::shared::http::read_text(response).await?)
     }
 }
 

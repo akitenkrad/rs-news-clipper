@@ -46,7 +46,7 @@ impl WebSiteInterface for AINews {
         let cookies = self.login().await?;
         let response = self.request(self.url.as_str(), &cookies).await?;
 
-        let feeds = match parsers::atom::parse(response.text().await?.as_str()) {
+        let feeds = match parsers::atom::parse(crate::shared::http::read_text(response).await?.as_str()) {
             Ok(feeds) => feeds,
             Err(e) => {
                 return Err(AppError::ScrapeError(format!(
@@ -78,7 +78,7 @@ impl WebSiteInterface for AINews {
     async fn parse_article(&mut self, url: &str) -> AppResult<(Html, Text)> {
         let cookies = self.login().await?;
         let response = self.request(url, &cookies).await?;
-        let doc = scraper::Html::parse_document(response.text().await?.as_str());
+        let doc = scraper::Html::parse_document(crate::shared::http::read_text(response).await?.as_str());
         let sel = Selector::parse("body").unwrap();
         match doc.select(&sel).next() {
             Some(elem) => {

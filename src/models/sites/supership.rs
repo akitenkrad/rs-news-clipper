@@ -45,7 +45,7 @@ impl WebSiteInterface for Supership {
     async fn get_articles(&mut self) -> AppResult<Vec<WebArticle>> {
         let cookies = self.login().await?;
         let response = self.request(self.url.as_str(), &cookies).await?;
-        let doc = scraper::Html::parse_document(response.text().await?.as_str());
+        let doc = scraper::Html::parse_document(crate::shared::http::read_text(response).await?.as_str());
 
         // parse html
         let mut articles: Vec<WebArticle> = Vec::new();
@@ -95,7 +95,7 @@ impl WebSiteInterface for Supership {
         let url = Url::parse(url).unwrap();
         let cookies = self.login().await?;
         let response = self.request(url.as_str(), &cookies).await?;
-        let doc = scraper::Html::parse_document(response.text().await?.as_str());
+        let doc = scraper::Html::parse_document(crate::shared::http::read_text(response).await?.as_str());
         let sel = Selector::parse("main article div.c-grid__block--content").unwrap();
         let article = match doc.select(&sel).next() {
             Some(article) => article,

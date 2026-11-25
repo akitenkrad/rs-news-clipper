@@ -45,7 +45,7 @@ impl WebSiteInterface for TechnoEdge {
     async fn get_articles(&mut self) -> AppResult<Vec<WebArticle>> {
         let cookies = self.login().await?;
         let response = self.request(self.url.as_str(), &cookies).await?;
-        let body = response.text().await?;
+        let body = crate::shared::http::read_text(response).await?;
         // Despite the `.rdf` extension, the feed is served as `<rss version="2.0">`,
         // so rss2 is the correct parser. Fall back to rss1 if rss2 fails.
         let feeds = match parsers::rss2::parse(body.as_str()) {
@@ -80,7 +80,7 @@ impl WebSiteInterface for TechnoEdge {
         let url = Url::parse(url).unwrap();
         let cookies = self.login().await?;
         let response = self.request(url.as_str(), &cookies).await?;
-        let document = scraper::Html::parse_document(response.text().await?.as_str());
+        let document = scraper::Html::parse_document(crate::shared::http::read_text(response).await?.as_str());
         let selector = scraper::Selector::parse("article.arti-body").unwrap();
         match document.select(&selector).next() {
             Some(elem) => {

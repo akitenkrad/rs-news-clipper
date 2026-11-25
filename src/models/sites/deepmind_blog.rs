@@ -46,7 +46,7 @@ impl WebSiteInterface for DeepMindBlog {
     async fn get_articles(&mut self) -> AppResult<Vec<WebArticle>> {
         let cookies = self.login().await?;
         let response = self.request(self.url.as_str(), &cookies).await?;
-        let feeds = match parsers::rss2::parse(response.text().await?.as_str()) {
+        let feeds = match parsers::rss2::parse(crate::shared::http::read_text(response).await?.as_str()) {
             Ok(feeds) => feeds,
             Err(e) => {
                 return Err(AppError::ScrapeError(format!("Failed to parse RSS: {}", e)));
@@ -75,7 +75,7 @@ impl WebSiteInterface for DeepMindBlog {
         let url = Url::parse(url).unwrap();
         let cookies = self.login().await?;
         let response = self.request(url.as_str(), &cookies).await?;
-        let document = scraper::Html::parse_document(response.text().await?.as_str());
+        let document = scraper::Html::parse_document(crate::shared::http::read_text(response).await?.as_str());
         // 本文は `main#page-content` 配下の複数の `div.rich-text` に分割されているため
         // すべて結合する．先頭 1 個だけではリード文しか取れない．
         let selector = scraper::Selector::parse("main#page-content div.rich-text").unwrap();

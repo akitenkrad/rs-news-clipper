@@ -71,7 +71,7 @@ impl WebSiteInterface for Gizmodo {
     async fn get_articles(&mut self) -> AppResult<Vec<WebArticle>> {
         let cookies = self.login().await?;
         let response = self.request(self.url.as_str(), &cookies).await?;
-        let feeds = match parsers::rss2::parse(response.text().await?.as_str()) {
+        let feeds = match parsers::rss2::parse(crate::shared::http::read_text(response).await?.as_str()) {
             Ok(feed) => feed,
             Err(e) => {
                 return Err(AppError::ScrapeError(format!("Failed to parse RSS: {}", e)));
@@ -100,7 +100,7 @@ impl WebSiteInterface for Gizmodo {
         let url = Url::parse(url).unwrap();
         let cookies = self.login().await?;
         let response = self.request(url.as_str(), &cookies).await?;
-        self.extract_article(&response.text().await?)
+        self.extract_article(&crate::shared::http::read_text(response).await?)
     }
 }
 

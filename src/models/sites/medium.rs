@@ -51,7 +51,7 @@ impl WebSiteInterface for Medium {
         let response = self.request(self.url.as_str(), &cookies).await?;
         let mut articles: Vec<WebArticle> = Vec::new();
         // parse html
-        let doc = scraper::Html::parse_document(response.text().await?.as_str());
+        let doc = scraper::Html::parse_document(crate::shared::http::read_text(response).await?.as_str());
         let sel = Selector::parse("article").unwrap();
         for article in doc.select(&sel) {
             let title_sel = Selector::parse("a h2").unwrap();
@@ -120,7 +120,7 @@ impl WebSiteInterface for Medium {
         let url = Url::parse(url)?;
         let cookies = self.login().await?;
         let response = self.request(url.as_str(), &cookies).await?;
-        let raw = response.text().await?;
+        let raw = crate::shared::http::read_text(response).await?;
         if crate::models::web_article::detect_login_required(&raw) {
             return Err(AppError::LoginRequired);
         }

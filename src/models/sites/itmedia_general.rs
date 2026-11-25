@@ -94,7 +94,7 @@ impl WebSiteInterface for ITMediaGeneral {
     async fn get_articles(&mut self) -> AppResult<Vec<WebArticle>> {
         let cookies = self.login().await?;
         let response = self.request(self.url.as_str(), &cookies).await?;
-        let feeds = match parsers::rss2::parse(response.text().await?.as_str()) {
+        let feeds = match parsers::rss2::parse(crate::shared::http::read_text(response).await?.as_str()) {
             Ok(feeds) => feeds,
             Err(e) => {
                 return Err(AppError::ScrapeError(format!(
@@ -126,7 +126,7 @@ impl WebSiteInterface for ITMediaGeneral {
         let url = Url::parse(url).unwrap();
         let cookies = self.login().await?;
         let response = self.request(url.as_str(), &cookies).await?;
-        let raw = response.text().await?;
+        let raw = crate::shared::http::read_text(response).await?;
         self.extract_article(&raw)
     }
 }

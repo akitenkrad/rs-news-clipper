@@ -47,7 +47,7 @@ impl WebSiteInterface for CookpadTechBlog {
     async fn get_articles(&mut self) -> AppResult<Vec<WebArticle>> {
         let cookies = self.login().await?;
         let response = self.request(self.url.as_str(), &cookies).await?;
-        let feeds = match parsers::atom::parse(response.text().await?.as_str()) {
+        let feeds = match parsers::atom::parse(crate::shared::http::read_text(response).await?.as_str()) {
             Ok(feeds) => feeds,
             Err(e) => {
                 return Err(AppError::ScrapeError(format!(
@@ -80,7 +80,7 @@ impl WebSiteInterface for CookpadTechBlog {
         let url = Url::parse(url).unwrap();
         let cookies = self.login().await?;
         let response = self.request(url.as_str(), &cookies).await?;
-        let doc = scraper::Html::parse_document(response.text().await?.as_str());
+        let doc = scraper::Html::parse_document(crate::shared::http::read_text(response).await?.as_str());
         let sel = Selector::parse("#main article div.entry-content").unwrap();
         match doc.select(&sel).next() {
             Some(elem) => {

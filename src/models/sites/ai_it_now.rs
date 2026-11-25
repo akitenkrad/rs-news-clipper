@@ -44,7 +44,7 @@ impl WebSiteInterface for AIItNow {
     async fn get_articles(&mut self) -> AppResult<Vec<WebArticle>> {
         let cookies = self.login().await?;
         let response = self.request(self.url.as_str(), &cookies).await?;
-        let feeds = if let Ok(r) = parsers::rss2::parse(response.text().await?.as_str()) {
+        let feeds = if let Ok(r) = parsers::rss2::parse(crate::shared::http::read_text(response).await?.as_str()) {
             r
         } else {
             return Err(AppError::ScrapeError("Failed to parse RSS".into()));
@@ -71,7 +71,7 @@ impl WebSiteInterface for AIItNow {
     async fn parse_article(&mut self, url: &str) -> AppResult<(Html, Text)> {
         let cookies = self.login().await?;
         let response = self.request(url, &cookies).await?;
-        let document = scraper::Html::parse_document(response.text().await?.as_str());
+        let document = scraper::Html::parse_document(crate::shared::http::read_text(response).await?.as_str());
         let selector =
             scraper::Selector::parse("body div.contents div.article_area div.entry-content")
                 .unwrap();

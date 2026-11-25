@@ -63,13 +63,13 @@ impl WebSiteInterface for StockmarkNews {
     async fn get_articles(&mut self) -> AppResult<Vec<WebArticle>> {
         let cookies = self.login().await?;
         let response = self.request(self.url.as_str(), &cookies).await?;
-        self.parse_feed(&response.text().await?)
+        self.parse_feed(&crate::shared::http::read_text(response).await?)
     }
     async fn parse_article(&mut self, url: &str) -> AppResult<(Html, Text)> {
         let url = Url::parse(url).unwrap();
         let cookies = self.login().await?;
         let response = self.request(url.as_str(), &cookies).await?;
-        let document = scraper::Html::parse_document(response.text().await?.as_str());
+        let document = scraper::Html::parse_document(crate::shared::http::read_text(response).await?.as_str());
         let selector = scraper::Selector::parse("main div.l-body").unwrap();
         let article = match document.select(&selector).next() {
             Some(article) => article,

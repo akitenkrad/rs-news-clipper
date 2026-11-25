@@ -799,19 +799,19 @@ impl WebSiteInterface for NikkeiCyber {
     async fn get_articles(&mut self) -> AppResult<Vec<WebArticle>> {
         let cookies = self.login().await?;
         let response = self.request(self.url.as_str(), &cookies).await?;
-        self.parse_listing(&response.text().await?)
+        self.parse_listing(&crate::shared::http::read_text(response).await?)
     }
 
     async fn parse_article(&mut self, url: &str) -> AppResult<(Html, Text)> {
         let mut cookies = self.login().await?;
-        let mut raw = self.request(url, &cookies).await?.text().await?;
+        let mut raw = crate::shared::http::read_text(self.request(url, &cookies).await?).await?;
         let mut notification_kind = NotificationKind::LoginFailed;
         if is_logged_out(&raw) {
             match auto_refresh_cookie(false).await {
                 Ok(refreshed) => {
                     cookies = refreshed;
                     self.cookies = Some(cookies.clone());
-                    raw = self.request(url, &cookies).await?.text().await?;
+                    raw = crate::shared::http::read_text(self.request(url, &cookies).await?).await?;
                 }
                 Err(failure) => {
                     notification_kind = failure.notification_kind;

@@ -45,7 +45,7 @@ impl WebSiteInterface for TechCrunch {
     async fn get_articles(&mut self) -> AppResult<Vec<WebArticle>> {
         let cookies = self.login().await?;
         let response = self.request(self.url.as_str(), &cookies).await?;
-        let feeds = match parsers::rss1::parse(response.text().await?.as_str()) {
+        let feeds = match parsers::rss1::parse(crate::shared::http::read_text(response).await?.as_str()) {
             Ok(feeds) => feeds,
             Err(e) => {
                 return Err(AppError::ScrapeError(format!("Failed to parse RSS: {}", e)));
@@ -75,7 +75,7 @@ impl WebSiteInterface for TechCrunch {
         let cookies = self.login().await?;
         let response = self.request(url.as_str(), &cookies).await?;
         // 全体をクリーンにしてからセレクタで選択
-        let cleaned_response = self.clean_content(&response.text().await?);
+        let cleaned_response = self.clean_content(&crate::shared::http::read_text(response).await?);
         let document = scraper::Html::parse_document(&cleaned_response);
         let selector = scraper::Selector::parse("main div.entry-content p").unwrap();
         let html = document

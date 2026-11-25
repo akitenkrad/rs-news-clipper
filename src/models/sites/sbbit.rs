@@ -45,7 +45,7 @@ impl WebSiteInterface for Sbbit {
     async fn get_articles(&mut self) -> AppResult<Vec<WebArticle>> {
         let cookies = self.login().await?;
         let response = self.request(self.url.as_str(), &cookies).await?;
-        let feeds = match parsers::rss2::parse(response.text().await?.as_str()) {
+        let feeds = match parsers::rss2::parse(crate::shared::http::read_text(response).await?.as_str()) {
             Ok(feed) => feed,
             Err(e) => {
                 return Err(AppError::ScrapeError(format!("Failed to parse RSS: {}", e)));
@@ -74,7 +74,7 @@ impl WebSiteInterface for Sbbit {
         let url = Url::parse(url).unwrap();
         let cookies = self.login().await?;
         let response = self.request(url.as_str(), &cookies).await?;
-        let raw = response.text().await?;
+        let raw = crate::shared::http::read_text(response).await?;
         // ビジネス＋IT is membership-gated; the full text sits behind a 会員登録 /
         // 会員限定 wall. Detect it before extraction and bail out rather than
         // returning a truncated teaser.

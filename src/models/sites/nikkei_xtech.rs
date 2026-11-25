@@ -47,7 +47,7 @@ impl WebSiteInterface for NikkeiXTech {
     async fn get_articles(&mut self) -> AppResult<Vec<WebArticle>> {
         let cookies = self.login().await?;
         let response = self.request(self.url.as_str(), &cookies).await?;
-        let feeds = match parsers::rss1::parse(response.text().await?.as_str()) {
+        let feeds = match parsers::rss1::parse(crate::shared::http::read_text(response).await?.as_str()) {
             Ok(feeds) => feeds,
             Err(e) => return Err(AppError::ScrapeError(format!("Failed to parse RSS: {}", e))),
         };
@@ -74,7 +74,7 @@ impl WebSiteInterface for NikkeiXTech {
         let url = Url::parse(url).unwrap();
         let cookies = self.cookies.clone().unwrap_or_default();
         let response = self.request(url.as_str(), &cookies).await?;
-        let raw = response.text().await?;
+        let raw = crate::shared::http::read_text(response).await?;
         if crate::models::web_article::detect_login_required(&raw) {
             return Err(AppError::LoginRequired);
         }
