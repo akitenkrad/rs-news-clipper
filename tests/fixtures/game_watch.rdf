@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns="http://purl.org/rss/1.0/"
+  xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel rdf:about="https://game.watch.impress.co.jp/data/rss/1.0/gmw/feed.rdf">
+    <title>GAME Watch</title><link>https://game.watch.impress.co.jp</link><description>ゲーム情報</description>
+    <items><rdf:Seq><rdf:li rdf:resource="https://game.watch.impress.co.jp/docs/news/2158981.html"/></rdf:Seq></items>
+  </channel>
+  <item rdf:about="https://game.watch.impress.co.jp/docs/news/2158981.html">
+    <title>学割キャンペーン「ユニ春」、2027年1月29日よりスタート</title>
+    <link>https://game.watch.impress.co.jp/docs/news/2158981.html</link>
+    <dc:date>2026-11-25T11:00:00+09:00</dc:date>
+    <description>学生応援キャンペーンを期間限定で開催する。</description>
+  </item>
+</rdf:RDF>

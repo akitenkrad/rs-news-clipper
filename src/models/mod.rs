@@ -25,7 +25,9 @@ pub async fn get_all_sites() -> AppResult<Vec<Box<dyn WebSiteInterface>>> {
         Box::new(arxiv::Arxiv::new("cs.CR")),
         // --- 一次情報ここまで ---
         Box::new(ascii::Ascii::default()),
+        Box::new(automaton::Automaton::default()),
         Box::new(aws_security_blog::AWSSecurityBlog::default()),
+        Box::new(bbc_world::BbcWorld::default()),
         Box::new(bleepingcomputer::BleepingComputer::default()),
         Box::new(business_insider_science::BusinessInsiderScience::default()),
         Box::new(business_insider_technology::BusinessInsiderTechnology::default()),
@@ -36,6 +38,8 @@ pub async fn get_all_sites() -> AppResult<Vec<Box<dyn WebSiteInterface>>> {
         Box::new(cyberagent_techblog::CyberAgentTechBlog::default()),
         Box::new(cybozu_blog::CybozuBlog::default()),
         Box::new(dena_engineering_blog::DeNAEngineeringBlog::default()),
+        Box::new(four_gamer::FourGamer::default()),
+        Box::new(game_watch::GameWatch::default()),
         Box::new(gigazine::Gigazine::default()),
         Box::new(github_developers_blog::GitHubDevelopersBlog::default()),
         Box::new(gizmodo::Gizmodo::default()),
@@ -66,6 +70,9 @@ pub async fn get_all_sites() -> AppResult<Vec<Box<dyn WebSiteInterface>>> {
         Box::new(moneyforward_developers_blog::MoneyForwardDevelopersBlog::default()),
         Box::new(motex::MoTex::default()),
         Box::new(nhk_news::NhkNews::default()),
+        Box::new(nhk_news::NhkNews::for_category("NHK 政治", "cat4")),
+        Box::new(nhk_news::NhkNews::for_category("NHK 経済", "cat5")),
+        Box::new(nhk_news::NhkNews::for_category("NHK 国際", "cat6")),
         Box::new(nikkei_cyber::NikkeiCyber::default()),
         Box::new(nikkei_xtech::NikkeiXTech::default()),
         Box::new(piyolog::Piyolog::default()),
@@ -108,7 +115,7 @@ mod tests {
     use super::*;
     use crate::models::provenance::Provenance;
     use crate::shared::logger::init_logger;
-    use tracing::{Level, event};
+    use tracing::{event, Level};
 
     /// 登録済みの全サイトが来歴クラスを持つことを保証する．
     ///
@@ -133,10 +140,17 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_all_sites_include_security_incident_sources() {
+    async fn test_all_sites_include_expected_sources() {
         let site_names: Vec<String> = get_all_sites().await.unwrap().iter().map(|site| site.site_name()).collect();
 
         for expected in [
+            "4Gamer",
+            "AUTOMATON",
+            "BBC World",
+            "Game Watch",
+            "NHK 政治",
+            "NHK 経済",
+            "NHK 国際",
             "piyolog",
             "ScanNetSecurity",
             "The Record",

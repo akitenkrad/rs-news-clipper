@@ -4,7 +4,7 @@ use crate::shared::errors::{AppError, AppResult};
 use chrono::DateTime;
 use feed_parser::parsers;
 use request::Url;
-use scraper::Selector;
+use scraper::{ElementRef, Selector};
 use std::collections::HashMap;
 
 const URL: &str = "https://www.nhk.or.jp/rss/news/cat0.xml";
@@ -21,6 +21,14 @@ impl NhkNews {
         Self {
             site_name: "NHK ニュース".to_string(),
             url: Url::parse(URL).unwrap(),
+            descriptions: HashMap::new(),
+        }
+    }
+
+    pub fn for_category(site_name: &str, category: &str) -> Self {
+        Self {
+            site_name: site_name.to_string(),
+            url: Url::parse(&format!("https://www.nhk.or.jp/rss/news/{category}.xml")).unwrap(),
             descriptions: HashMap::new(),
         }
     }
@@ -48,7 +56,19 @@ impl NhkNews {
         let document = scraper::Html::parse_document(raw);
         let selector = Selector::parse("main p").unwrap();
         if let Some(paragraph) = document.select(&selector).next() {
-            let html = self.clean_content(&paragraph.html());
+            let paragraph_selector = Selector::parse("p").unwrap();
+            let raw_html = paragraph
+                .parent()
+                .and_then(ElementRef::wrap)
+                .map(|container| {
+                    container
+                        .select(&paragraph_selector)
+                        .map(|paragraph| paragraph.html())
+                        .collect::<Vec<_>>()
+                        .join("\n")
+                })
+                .unwrap_or_else(|| paragraph.html());
+            let html = self.clean_content(&raw_html);
             let text = html2md::rewrite_html(&html, false);
             return Ok((self.trim_text(&html), self.trim_text(&text)));
         }
@@ -91,7 +111,7 @@ impl WebSiteInterface for NhkNews {
 
     async fn get_articles(&mut self) -> AppResult<Vec<WebArticle>> {
         let response = self.request(self.url.as_str(), "").await?;
-        let articles = self.parse_feed(&response.text().await?)?;
+        let articles = self.parse_feed(&crate::shared::http::read_text(response).await?)?;
         self.descriptions = articles
             .iter()
             .map(|article| (article.article_url.clone(), article.description.clone()))
@@ -101,7 +121,7 @@ impl WebSiteInterface for NhkNews {
 
     async fn parse_article(&mut self, url: &str) -> AppResult<(Html, Text)> {
         let response = self.request(url, "").await?;
-        let raw = response.text().await?;
+        let raw = crate::shared::http::read_text(response).await?;
         self.extract_article(&raw, self.descriptions.get(url).map(String::as_str))
     }
 }
@@ -131,6 +151,34 @@ mod tests {
 
         assert!(text.contains("企業向けにメール配信サービス"));
         assert!(!text.contains("注目ワード"));
+    }
+
+    #[test]
+    fn extracts_all_nhk_article_paragraphs_without_related_items() {
+        let site = NhkNews::default();
+        let fixture = include_str!("../../../tests/fixtures/nhk_article_multi.html");
+        let (_, text) = site.extract_article(fixture, None).unwrap();
+
+        assert!(text.chars().count() >= 200);
+        assert!(text.contains("政府は総理大臣の指示"));
+        assert!(text.contains("野党側は支出の根拠"));
+        assert!(!text.contains("関連記事の見出し"));
+    }
+
+    #[test]
+    fn parses_all_nhk_category_fixtures_with_exact_site_names() {
+        for (name, category, fixture) in [
+            ("NHK 政治", "cat4", include_str!("../../../tests/fixtures/nhk_cat4.xml")),
+            ("NHK 経済", "cat5", include_str!("../../../tests/fixtures/nhk_cat5.xml")),
+            ("NHK 国際", "cat6", include_str!("../../../tests/fixtures/nhk_cat6.xml")),
+        ] {
+            let site = NhkNews::for_category(name, category);
+            let articles = site.parse_feed(fixture).unwrap();
+
+            assert_eq!(site.site_name(), name);
+            assert_eq!(articles.len(), 1);
+            assert_eq!(articles[0].site.name, name);
+        }
     }
 
     #[test]

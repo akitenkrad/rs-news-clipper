@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <title>BBC News</title><link>https://www.bbc.co.uk/news/world</link><description>BBC News - World</description>
+  <item>
+    <title>US attorney general dodges questions about Nvidia investigation</title>
+    <link>https://www.bbc.co.uk/news/articles/crpdw1qx7jgxo?at_medium=RSS&amp;at_campaign=rss</link>
+    <pubDate>Tue, 24 Nov 2026 21:19:42 GMT</pubDate>
+    <description>Lawmakers demand answers.</description>
+  </item>
+  <item>
+    <title>Video item that must be excluded</title>
+    <link>https://www.bbc.co.uk/news/videos/cm62p9y3y04qo?at_medium=RSS&amp;at_campaign=rss</link>
+    <pubDate>Tue, 24 Nov 2026 20:00:00 GMT</pubDate>
+    <description>A video.</description>
+  </item>
+</channel></rss>
