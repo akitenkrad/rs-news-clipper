@@ -72,9 +72,7 @@ impl WebSiteInterface for AIItNow {
         let cookies = self.login().await?;
         let response = self.request(url, &cookies).await?;
         let document = scraper::Html::parse_document(crate::shared::http::read_text(response).await?.as_str());
-        let selector =
-            scraper::Selector::parse("body div.contents div.article_area div.entry-content")
-                .unwrap();
+        let selector = scraper::Selector::parse("body div.contents div.article_area div.entry-content").unwrap();
         match document.select(&selector).next() {
             Some(elem) => {
                 let raw_html = elem.html().to_string();

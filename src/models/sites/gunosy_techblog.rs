@@ -55,10 +55,7 @@ impl WebSiteInterface for GunosyTechBlog {
         let articles = feeds
             .iter()
             .map(|feed| -> AppResult<WebArticle> {
-                let updated = feed
-                    .updated
-                    .clone()
-                    .ok_or_else(|| AppError::ScrapeError("Missing updated".into()))?;
+                let updated = feed.updated.clone().ok_or_else(|| AppError::ScrapeError("Missing updated".into()))?;
                 Ok(WebArticle::new(
                     self.site_name(),
                     self.site_url().to_string(),

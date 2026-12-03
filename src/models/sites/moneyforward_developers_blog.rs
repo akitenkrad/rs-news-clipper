@@ -76,15 +76,11 @@ impl WebSiteInterface for MoneyForwardDevelopersBlog {
         let cookies = self.login().await?;
         let response = self.request(url.as_str(), &cookies).await?;
         let document = scraper::Html::parse_document(crate::shared::http::read_text(response).await?.as_str());
-        let selector =
-            scraper::Selector::parse("#main article div.entry-inner div.entry-content").unwrap();
+        let selector = scraper::Selector::parse("#main article div.entry-inner div.entry-content").unwrap();
         let article = match document.select(&selector).next() {
             Some(article) => article,
             None => {
-                return Err(AppError::ScrapeError(format!(
-                    "Failed to parse article: {:?}",
-                    selector
-                )));
+                return Err(AppError::ScrapeError(format!("Failed to parse article: {:?}", selector)));
             }
         };
         let raw_html = article.html().to_string();

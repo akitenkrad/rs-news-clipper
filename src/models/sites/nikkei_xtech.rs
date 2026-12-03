@@ -54,10 +54,7 @@ impl WebSiteInterface for NikkeiXTech {
         let articles = feeds
             .iter()
             .map(|feed| -> AppResult<WebArticle> {
-                let date = feed
-                    .date
-                    .clone()
-                    .ok_or_else(|| AppError::ScrapeError("Missing date".into()))?;
+                let date = feed.date.clone().ok_or_else(|| AppError::ScrapeError("Missing date".into()))?;
                 Ok(WebArticle::new(
                     self.site_name(),
                     self.site_url().to_string(),
@@ -80,11 +77,7 @@ impl WebSiteInterface for NikkeiXTech {
         }
         let document = scraper::Html::parse_document(raw.as_str());
 
-        let selectors = [
-            "div.article_body",
-            "article.article div.articleBody",
-            "article.p-article .p-article_body",
-        ];
+        let selectors = ["div.article_body", "article.article div.articleBody", "article.p-article .p-article_body"];
 
         let mut article_element = None;
         for sel_str in &selectors {

@@ -79,11 +79,7 @@ impl WebSiteInterface for DeepMindBlog {
         // 本文は `main#page-content` 配下の複数の `div.rich-text` に分割されているため
         // すべて結合する．先頭 1 個だけではリード文しか取れない．
         let selector = scraper::Selector::parse("main#page-content div.rich-text").unwrap();
-        let raw_html = document
-            .select(&selector)
-            .map(|elem| elem.html())
-            .collect::<Vec<_>>()
-            .join("\n");
+        let raw_html = document.select(&selector).map(|elem| elem.html()).collect::<Vec<_>>().join("\n");
         if raw_html.is_empty() {
             return Err(AppError::ScrapeError("Failed to parse article text".into()));
         }

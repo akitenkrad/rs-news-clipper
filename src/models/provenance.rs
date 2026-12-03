@@ -12,9 +12,7 @@ use serde::{Deserialize, Serialize};
 use strum::{Display, EnumString};
 
 /// 主張の発生源からの距離を表す分類．
-#[derive(
-    Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, Display, EnumString,
-)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, Display, EnumString)]
 pub enum Provenance {
     /// 主張の発生源．AI ラボ・研究機関・企業自身の技術ブログ・大学・政府・プレプリント．
     /// 「その組織自身が自分について書いたもの」．
@@ -212,9 +210,7 @@ const SUFFIX_RULES: &[(&str, Provenance)] = &[
 ];
 
 /// 親ドメインへの遡上を打ち切る末尾．ここまで削ると意味を持たなくなる．
-const PUBLIC_SUFFIX_TAILS: &[&str] = &[
-    "co.jp", "ne.jp", "or.jp", "ac.jp", "go.jp", "co.uk", "com.cn",
-];
+const PUBLIC_SUFFIX_TAILS: &[&str] = &["co.jp", "ne.jp", "or.jp", "ac.jp", "go.jp", "co.uk", "com.cn"];
 
 /// ホスト名を正規化する．スキーム・パス・ポート・末尾ドットを落として小文字化する．
 ///
@@ -222,10 +218,7 @@ const PUBLIC_SUFFIX_TAILS: &[&str] = &[
 /// 返すことがあるため，入力は寛容に受ける．
 fn normalize_host(input: &str) -> String {
     let s = input.trim().to_lowercase();
-    let s = s
-        .strip_prefix("https://")
-        .or_else(|| s.strip_prefix("http://"))
-        .unwrap_or(&s);
+    let s = s.strip_prefix("https://").or_else(|| s.strip_prefix("http://")).unwrap_or(&s);
     let s = s.split('/').next().unwrap_or("");
     let s = s.split('?').next().unwrap_or("");
     let s = s.split('#').next().unwrap_or("");
@@ -306,12 +299,7 @@ pub fn provenance_of_url(url: &str) -> Provenance {
 }
 
 /// CGM プラットフォームの著者スラッグが現れるパスセグメント位置（0 始まり）．
-const CGM_AUTHOR_PATH_INDEX: &[(&str, usize)] = &[
-    ("zenn.dev", 0),
-    ("qiita.com", 0),
-    ("note.com", 0),
-    ("medium.com", 0),
-];
+const CGM_AUTHOR_PATH_INDEX: &[(&str, usize)] = &[("zenn.dev", 0), ("qiita.com", 0), ("note.com", 0), ("medium.com", 0)];
 
 /// CGM の URL から著者スラッグ（`<host>/<author>`）を返す．
 ///
@@ -319,14 +307,9 @@ const CGM_AUTHOR_PATH_INDEX: &[(&str, usize)] = &[
 /// ドメイン単位で事前分布を引くと両者が混ざる．
 pub fn cgm_author_slug(url: &str) -> Option<String> {
     let s = url.trim().to_lowercase();
-    let without_scheme = s
-        .strip_prefix("https://")
-        .or_else(|| s.strip_prefix("http://"))?;
+    let without_scheme = s.strip_prefix("https://").or_else(|| s.strip_prefix("http://"))?;
     let (host, rest) = without_scheme.split_once('/')?;
-    let idx = CGM_AUTHOR_PATH_INDEX
-        .iter()
-        .find(|(h, _)| *h == host)
-        .map(|(_, i)| *i)?;
+    let idx = CGM_AUTHOR_PATH_INDEX.iter().find(|(h, _)| *h == host).map(|(_, i)| *i)?;
     let segment = rest.split('/').filter(|s| !s.is_empty()).nth(idx)?;
     Some(format!("{}/{}", host, segment.trim_start_matches('@')))
 }
@@ -346,13 +329,7 @@ mod tests {
     #[test]
     fn test_english_reporting_media_are_reporting() {
         // 国内メディアの出典として頻出する英語圏の報道（MYTASK-3319）
-        for host in [
-            "www.theverge.com",
-            "arstechnica.com",
-            "www.inc.com",
-            "www.cnbc.com",
-            "www.reuters.com",
-        ] {
+        for host in ["www.theverge.com", "arstechnica.com", "www.inc.com", "www.cnbc.com", "www.reuters.com"] {
             assert_eq!(provenance_of_domain(host), Provenance::Reporting, "{host}");
         }
         // ペイウォール媒体は意図して未登録のまま
@@ -361,19 +338,13 @@ mod tests {
 
     #[test]
     fn test_unknown_domain() {
-        assert_eq!(
-            provenance_of_domain("example-unheard-of.tld"),
-            Provenance::Unknown
-        );
+        assert_eq!(provenance_of_domain("example-unheard-of.tld"), Provenance::Unknown);
         assert_eq!(provenance_of_domain(""), Provenance::Unknown);
     }
 
     #[test]
     fn test_suffix_rules() {
-        assert_eq!(
-            provenance_of_domain("www.t.u-tokyo.ac.jp"),
-            Provenance::Origin
-        );
+        assert_eq!(provenance_of_domain("www.t.u-tokyo.ac.jp"), Provenance::Origin);
         assert_eq!(provenance_of_domain("www.ipa.go.jp"), Provenance::Origin);
         assert_eq!(provenance_of_domain("cs.stanford.edu"), Provenance::Origin);
         assert_eq!(provenance_of_domain("nist.gov"), Provenance::Origin);
@@ -383,56 +354,32 @@ mod tests {
     fn test_exact_match_wins_over_parent() {
         // CGM 上の企業技術ブログ．親 (hatenablog.com) は Cgm だが，
         // 完全一致が優先されて Origin のまま保たれる．
-        assert_eq!(
-            provenance_of_domain("stockmark-tech.hatenablog.com"),
-            Provenance::Origin
-        );
+        assert_eq!(provenance_of_domain("stockmark-tech.hatenablog.com"), Provenance::Origin);
         assert_eq!(provenance_of_domain("hatenablog.com"), Provenance::Cgm);
-        assert_eq!(
-            provenance_of_domain("someone-else.hatenablog.com"),
-            Provenance::Cgm
-        );
+        assert_eq!(provenance_of_domain("someone-else.hatenablog.com"), Provenance::Cgm);
     }
 
     #[test]
     fn test_parent_domain_fallback() {
         // 表に無いサブドメインは親に落として分類する
-        assert_eq!(
-            provenance_of_domain("pc.watch.impress.co.jp"),
-            Provenance::Reporting
-        );
-        assert_eq!(
-            provenance_of_domain("some-new-subdomain.gigazine.net"),
-            Provenance::Reporting
-        );
+        assert_eq!(provenance_of_domain("pc.watch.impress.co.jp"), Provenance::Reporting);
+        assert_eq!(provenance_of_domain("some-new-subdomain.gigazine.net"), Provenance::Reporting);
     }
 
     #[test]
     fn test_parent_fallback_stops_at_public_suffix() {
         // co.jp まで削っても一致しないものは Unknown．
         // 「co.jp だから reporting」のような誤分類を起こさない．
-        assert_eq!(
-            provenance_of_domain("totally-unknown-company.co.jp"),
-            Provenance::Unknown
-        );
+        assert_eq!(provenance_of_domain("totally-unknown-company.co.jp"), Provenance::Unknown);
     }
 
     #[test]
     fn test_normalize_host() {
         // domain() が URL 断片を返すサイトがあるため寛容に受ける
-        assert_eq!(
-            provenance_of_domain("www.itmedia.co.jp/enterprise"),
-            Provenance::Reporting
-        );
-        assert_eq!(
-            provenance_of_domain("https://gigazine.net/news/rss_2.0/"),
-            Provenance::Reporting
-        );
+        assert_eq!(provenance_of_domain("www.itmedia.co.jp/enterprise"), Provenance::Reporting);
+        assert_eq!(provenance_of_domain("https://gigazine.net/news/rss_2.0/"), Provenance::Reporting);
         assert_eq!(provenance_of_domain("  OpenAI.com  "), Provenance::Origin);
-        assert_eq!(
-            provenance_of_domain("gigazine.net:443"),
-            Provenance::Reporting
-        );
+        assert_eq!(provenance_of_domain("gigazine.net:443"), Provenance::Reporting);
     }
 
     #[test]
@@ -465,14 +412,8 @@ mod tests {
     #[test]
     fn test_serde_roundtrip_matches_skill_vocabulary() {
         // skill 側の判定ログ (_meta/credibility.jsonl) と語彙を揃える
-        assert_eq!(
-            serde_json::to_string(&Provenance::Origin).unwrap(),
-            "\"origin\""
-        );
-        assert_eq!(
-            serde_json::to_string(&Provenance::Aggregator).unwrap(),
-            "\"aggregator\""
-        );
+        assert_eq!(serde_json::to_string(&Provenance::Origin).unwrap(), "\"origin\"");
+        assert_eq!(serde_json::to_string(&Provenance::Aggregator).unwrap(), "\"aggregator\"");
         let p: Provenance = serde_json::from_str("\"cgm\"").unwrap();
         assert_eq!(p, Provenance::Cgm);
     }

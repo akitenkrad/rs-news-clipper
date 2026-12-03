@@ -49,26 +49,13 @@ impl WebSiteInterface for BusinessInsiderTechnology {
 
         // parse html
         let doc = scraper::Html::parse_document(crate::shared::http::read_text(response).await?.as_str());
-        let sel =
-            Selector::parse("#mainContent div.p-cardList-content div.p-cardList-card").unwrap();
+        let sel = Selector::parse("#mainContent div.p-cardList-content div.p-cardList-card").unwrap();
         let articles = doc
             .select(&sel)
             .map(|card| {
                 let a_sel = Selector::parse("h1 a").unwrap();
-                let title_text = card
-                    .select(&a_sel)
-                    .next()
-                    .unwrap()
-                    .text()
-                    .collect::<Vec<_>>()
-                    .join("");
-                let url = card
-                    .select(&a_sel)
-                    .next()
-                    .unwrap()
-                    .value()
-                    .attr("href")
-                    .unwrap();
+                let title_text = card.select(&a_sel).next().unwrap().text().collect::<Vec<_>>().join("");
+                let url = card.select(&a_sel).next().unwrap().value().attr("href").unwrap();
 
                 let date_sel = Selector::parse("ul li.p-cardList-cardDate").unwrap();
                 let mut date_text = match card.select(&date_sel).next() {

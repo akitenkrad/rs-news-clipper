@@ -74,11 +74,7 @@ impl WebSiteInterface for SecurityNext {
         let response = self.request(url.as_str(), &cookies).await?;
         let document = scraper::Html::parse_document(crate::shared::http::read_text(response).await?.as_str());
         let selector = scraper::Selector::parse("div.main div.content p").unwrap();
-        let html = document
-            .select(&selector)
-            .map(|x| x.html())
-            .collect::<Vec<_>>()
-            .join("\n");
+        let html = document.select(&selector).map(|x| x.html()).collect::<Vec<_>>().join("\n");
         let text = html2md::rewrite_html(&html, false);
         Ok((self.trim_text(&html), self.trim_text(&text)))
     }

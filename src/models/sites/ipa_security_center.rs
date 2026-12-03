@@ -48,19 +48,13 @@ impl WebSiteInterface for IPASecurityCenter {
         let feeds = match parsers::rss1::parse(crate::shared::http::read_text(response).await?.as_str()) {
             Ok(feeds) => feeds,
             Err(e) => {
-                return Err(AppError::ScrapeError(format!(
-                    "Failed to parse RSS feed: {}",
-                    e
-                )));
+                return Err(AppError::ScrapeError(format!("Failed to parse RSS feed: {}", e)));
             }
         };
         let articles = feeds
             .iter()
             .map(|feed| -> AppResult<WebArticle> {
-                let date = feed
-                    .date
-                    .clone()
-                    .ok_or_else(|| AppError::ScrapeError("Missing date".into()))?;
+                let date = feed.date.clone().ok_or_else(|| AppError::ScrapeError("Missing date".into()))?;
                 Ok(WebArticle::new(
                     self.site_name(),
                     self.site_url().to_string(),
@@ -78,16 +72,12 @@ impl WebSiteInterface for IPASecurityCenter {
         let cookies = self.login().await?;
         let response = self.request(url.as_str(), &cookies).await?;
         let document = scraper::Html::parse_document(crate::shared::http::read_text(response).await?.as_str());
-        let selector = scraper::Selector::parse(
-            "div.news-detail main h1.ttl,h2.ttl,p.article-txt,span.list__item__txt",
-        )
-        .unwrap();
+        let selector = scraper::Selector::parse("div.news-detail main h1.ttl,h2.ttl,p.article-txt,span.list__item__txt").unwrap();
         let article = match document.select(&selector).next() {
             Some(article) => article,
             None => {
                 return Err(AppError::ScrapeError(
-                    "Failed to parse article: div.news-detail main h1.ttl,h2.ttl,p.article-txt,span.list__item__txt"
-                        .to_string(),
+                    "Failed to parse article: div.news-detail main h1.ttl,h2.ttl,p.article-txt,span.list__item__txt".to_string(),
                 ));
             }
         };

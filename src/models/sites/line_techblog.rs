@@ -81,10 +81,7 @@ impl WebSiteInterface for LineTechBlog {
         let article = match doc.select(&sel).next() {
             Some(article) => article,
             None => {
-                return Err(AppError::ScrapeError(format!(
-                    "Failed to find article content: {:?}",
-                    sel
-                )));
+                return Err(AppError::ScrapeError(format!("Failed to find article content: {:?}", sel)));
             }
         };
         let raw_html = article.html().to_string();

@@ -77,17 +77,8 @@ impl WebSiteInterface for Medium {
 
             match article.select(&date_sel).next() {
                 Some(x) => {
-                    let _text = x
-                        .text()
-                        .collect::<Vec<_>>()
-                        .join("")
-                        .trim()
-                        .to_string()
-                        .to_lowercase();
-                    if !(_text.contains("just now")
-                        || _text.contains("h ago")
-                        || _text.contains("m ago"))
-                    {
+                    let _text = x.text().collect::<Vec<_>>().join("").trim().to_string().to_lowercase();
+                    if !(_text.contains("just now") || _text.contains("h ago") || _text.contains("m ago")) {
                         println!("{} is not recent", _text);
                         continue;
                     }
@@ -128,10 +119,7 @@ impl WebSiteInterface for Medium {
         let sel = match Selector::parse("article") {
             Ok(s) => s,
             Err(e) => {
-                return Err(AppError::ScrapeError(format!(
-                    "Failed to parse selector: {}",
-                    e
-                )));
+                return Err(AppError::ScrapeError(format!("Failed to parse selector: {}", e)));
             }
         };
         let (html, text) = match doc.select(&sel).next() {

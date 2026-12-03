@@ -79,10 +79,7 @@ impl WebSiteInterface for YahooNewsScience {
         let article = match document.select(&selector).next() {
             Some(article) => article,
             None => {
-                return Err(AppError::ScrapeError(format!(
-                    "Failed to find article body: {:?}",
-                    selector
-                )));
+                return Err(AppError::ScrapeError(format!("Failed to find article body: {:?}", selector)));
             }
         };
         let raw_html = article.html().to_string();

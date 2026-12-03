@@ -78,11 +78,7 @@ impl WebSiteInterface for TechCrunch {
         let cleaned_response = self.clean_content(&crate::shared::http::read_text(response).await?);
         let document = scraper::Html::parse_document(&cleaned_response);
         let selector = scraper::Selector::parse("main div.entry-content p").unwrap();
-        let html = document
-            .select(&selector)
-            .map(|x| x.html())
-            .collect::<Vec<_>>()
-            .join("\n");
+        let html = document.select(&selector).map(|x| x.html()).collect::<Vec<_>>().join("\n");
         let text = html2md::rewrite_html(&html, false);
         Ok((self.trim_text(&html), self.trim_text(&text)))
     }

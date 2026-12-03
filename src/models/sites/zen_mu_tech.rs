@@ -79,10 +79,7 @@ impl WebSiteInterface for ZenmuTech {
         let article = match document.select(&selector).next() {
             Some(article) => article,
             None => {
-                return Err(AppError::ScrapeError(format!(
-                    "Failed to find article content: {:?}",
-                    selector
-                )));
+                return Err(AppError::ScrapeError(format!("Failed to find article content: {:?}", selector)));
             }
         };
         let raw_html = article.html().to_string();

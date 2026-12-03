@@ -79,10 +79,7 @@ impl WebSiteInterface for TrendMicroSecurityAdvisories {
         let article = match document.select(&selector).next() {
             Some(article) => article,
             None => {
-                return Err(AppError::ScrapeError(format!(
-                    "Failed to find article: {:?}",
-                    selector
-                )));
+                return Err(AppError::ScrapeError(format!("Failed to find article: {:?}", selector)));
             }
         };
         let raw_html = article.html().to_string();

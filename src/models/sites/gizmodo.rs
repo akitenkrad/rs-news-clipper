@@ -23,11 +23,8 @@ impl Gizmodo {
 
     fn extract_article(&self, raw: &str) -> AppResult<(Html, Text)> {
         let document = scraper::Html::parse_document(raw);
-        let selector = scraper::Selector::parse(ARTICLE_SELECTOR).map_err(|e| {
-            AppError::ScrapeError(format!(
-                "Failed to parse article selector ({ARTICLE_SELECTOR}): {e}"
-            ))
-        })?;
+        let selector = scraper::Selector::parse(ARTICLE_SELECTOR)
+            .map_err(|e| AppError::ScrapeError(format!("Failed to parse article selector ({ARTICLE_SELECTOR}): {e}")))?;
         let article = document
             .select(&selector)
             .next()
@@ -111,20 +108,9 @@ mod tests {
     fn assert_article(result: AppResult<(Html, Text)>, opening: &str) {
         let (html, text) = result.unwrap();
 
-        assert!(
-            html.len() > 500,
-            "article HTML was too short: {}",
-            html.len()
-        );
-        assert!(
-            text.len() > 500,
-            "article text was too short: {}",
-            text.len()
-        );
-        assert!(
-            text.contains(opening),
-            "missing opening sentence: {opening}"
-        );
+        assert!(html.len() > 500, "article HTML was too short: {}", html.len());
+        assert!(text.len() > 500, "article text was too short: {}", text.len());
+        assert!(text.contains(opening), "missing opening sentence: {opening}");
         assert!(!text.contains("Advertisement"));
     }
 
@@ -141,9 +127,6 @@ mod tests {
         let site = Gizmodo::default();
         let fixture = include_str!("../../../tests/fixtures/gizmodo_blackfriday.html");
 
-        assert_article(
-            site.extract_article(fixture),
-            "メガネやサングラスを少しの間だけ外したいとき、",
-        );
+        assert_article(site.extract_article(fixture), "メガネやサングラスを少しの間だけ外したいとき、");
     }
 }

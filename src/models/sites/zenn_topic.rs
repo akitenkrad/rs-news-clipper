@@ -46,12 +46,7 @@ impl WebSiteInterface for ZennTopic {
 
     /// Zenn固有の除外セレクタ
     fn site_specific_exclude_selectors(&self) -> Vec<&'static str> {
-        vec![
-            ".LikeButton",
-            ".BookmarkButton",
-            ".AuthorProfile",
-            ".SupportButton",
-        ]
+        vec![".LikeButton", ".BookmarkButton", ".AuthorProfile", ".SupportButton"]
     }
 
     async fn login(&mut self) -> AppResult<Cookie> {
@@ -95,10 +90,7 @@ impl WebSiteInterface for ZennTopic {
         let article = match document.select(&selector).next() {
             Some(article) => article,
             None => {
-                return Err(AppError::ScrapeError(format!(
-                    "Failed to parse article: {:?}",
-                    selector
-                )));
+                return Err(AppError::ScrapeError(format!("Failed to parse article: {:?}", selector)));
             }
         };
         let raw_html = article.html().to_string();

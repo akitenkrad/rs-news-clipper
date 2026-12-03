@@ -115,7 +115,7 @@ mod tests {
     use super::*;
     use crate::models::provenance::Provenance;
     use crate::shared::logger::init_logger;
-    use tracing::{event, Level};
+    use tracing::{Level, event};
 
     /// 登録済みの全サイトが来歴クラスを持つことを保証する．
     ///

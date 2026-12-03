@@ -1,5 +1,5 @@
 use crate::shared::errors::{AppError, AppResult};
-use encoding_rs::{Encoding, EUC_JP, SHIFT_JIS, UTF_8};
+use encoding_rs::{EUC_JP, Encoding, SHIFT_JIS, UTF_8};
 use regex::Regex;
 use request::{Response, Url};
 

@@ -62,10 +62,7 @@ impl WebSiteInterface for ITMediaMarketing {
         let feeds = match parsers::rss2::parse(crate::shared::http::read_text(response).await?.as_str()) {
             Ok(feeds) => feeds,
             Err(e) => {
-                return Err(AppError::ScrapeError(format!(
-                    "Failed to parse RSS feed: {}",
-                    e
-                )));
+                return Err(AppError::ScrapeError(format!("Failed to parse RSS feed: {}", e)));
             }
         };
         let articles = feeds

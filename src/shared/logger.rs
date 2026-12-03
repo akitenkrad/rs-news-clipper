@@ -2,9 +2,7 @@ use std::sync::Once;
 use std::vec;
 
 use anyhow::Result;
-use tracing_subscriber::{
-    EnvFilter, filter::LevelFilter, layer::SubscriberExt, util::SubscriberInitExt,
-};
+use tracing_subscriber::{EnvFilter, filter::LevelFilter, layer::SubscriberExt, util::SubscriberInitExt};
 
 static INIT: Once = Once::new();
 
@@ -23,19 +21,10 @@ pub fn init_logger<T: AsRef<str>>(log_level: T) -> Result<()> {
             }
         };
 
-        let env_filter = EnvFilter::builder()
-            .with_default_directive(log_level.into())
-            .from_env_lossy();
-        let subscriber = tracing_subscriber::fmt::layer()
-            .with_file(true)
-            .with_line_number(true)
-            .with_target(false);
+        let env_filter = EnvFilter::builder().with_default_directive(log_level.into()).from_env_lossy();
+        let subscriber = tracing_subscriber::fmt::layer().with_file(true).with_line_number(true).with_target(false);
 
-        if let Err(e) = tracing_subscriber::registry()
-            .with(subscriber)
-            .with(env_filter)
-            .try_init()
-        {
+        if let Err(e) = tracing_subscriber::registry().with(subscriber).with(env_filter).try_init() {
             init_result = Err(e.into());
         }
     });

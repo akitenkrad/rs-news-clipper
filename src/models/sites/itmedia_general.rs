@@ -29,16 +29,9 @@ impl ITMediaGeneral {
 
         let document = scraper::Html::parse_document(raw);
         for selector_str in ARTICLE_SELECTORS {
-            let selector = scraper::Selector::parse(selector_str).map_err(|e| {
-                AppError::ScrapeError(format!(
-                    "Failed to parse article selector ({selector_str}): {e}"
-                ))
-            })?;
-            let raw_html = document
-                .select(&selector)
-                .map(|element| element.html())
-                .collect::<Vec<_>>()
-                .join("\n");
+            let selector = scraper::Selector::parse(selector_str)
+                .map_err(|e| AppError::ScrapeError(format!("Failed to parse article selector ({selector_str}): {e}")))?;
+            let raw_html = document.select(&selector).map(|element| element.html()).collect::<Vec<_>>().join("\n");
             if !raw_html.is_empty() {
                 let html = self.clean_content(&raw_html);
                 let text = html2md::rewrite_html(&html, false);
@@ -97,10 +90,7 @@ impl WebSiteInterface for ITMediaGeneral {
         let feeds = match parsers::rss2::parse(crate::shared::http::read_text(response).await?.as_str()) {
             Ok(feeds) => feeds,
             Err(e) => {
-                return Err(AppError::ScrapeError(format!(
-                    "Failed to parse RSS feed: {}",
-                    e
-                )));
+                return Err(AppError::ScrapeError(format!("Failed to parse RSS feed: {}", e)));
             }
         };
         let articles = feeds
@@ -138,24 +128,10 @@ mod tests {
     fn assert_article(result: AppResult<(Html, Text)>, opening: &str, excluded: &str) {
         let (html, text) = result.unwrap();
 
-        assert!(
-            html.len() > 500,
-            "article HTML was too short: {}",
-            html.len()
-        );
-        assert!(
-            text.len() > 500,
-            "article text was too short: {}",
-            text.len()
-        );
-        assert!(
-            text.contains(opening),
-            "missing opening sentence: {opening}"
-        );
-        assert!(
-            !text.contains(excluded),
-            "unexpected non-article text: {excluded}"
-        );
+        assert!(html.len() > 500, "article HTML was too short: {}", html.len());
+        assert!(text.len() > 500, "article text was too short: {}", text.len());
+        assert!(text.contains(opening), "missing opening sentence: {opening}");
+        assert!(!text.contains(excluded), "unexpected non-article text: {excluded}");
     }
 
     #[test]
@@ -185,9 +161,7 @@ mod tests {
     #[test]
     fn extracts_itmedia_business_news038_legacy_article() {
         let site = ITMediaGeneral::default();
-        let fixture = String::from_utf8_lossy(include_bytes!(
-            "../../../tests/fixtures/itmedia_business_news038.html"
-        ));
+        let fixture = String::from_utf8_lossy(include_bytes!("../../../tests/fixtures/itmedia_business_news038.html"));
 
         assert_article(site.extract_article(&fixture), "��3000�L�����ꂽ", "TBS");
     }

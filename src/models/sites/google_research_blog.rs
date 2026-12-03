@@ -79,11 +79,7 @@ impl WebSiteInterface for GoogleResearchBlog {
         // DeepMind と同じ Google のデザインシステムで，本文は複数の
         // `div.rich-text` に分割されているため，すべて結合する．
         let selector = scraper::Selector::parse("div.blog-detail-wrapper div.rich-text").unwrap();
-        let raw_html = document
-            .select(&selector)
-            .map(|elem| elem.html())
-            .collect::<Vec<_>>()
-            .join("\n");
+        let raw_html = document.select(&selector).map(|elem| elem.html()).collect::<Vec<_>>().join("\n");
         if raw_html.is_empty() {
             return Err(AppError::ScrapeError("Failed to parse article text".into()));
         }

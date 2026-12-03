@@ -77,11 +77,7 @@ impl WebSiteInterface for TokyoUniversityEngineering {
         let response = self.request(url.as_str(), &cookies).await?;
         let document = scraper::Html::parse_document(crate::shared::http::read_text(response).await?.as_str());
 
-        let selectors = [
-            "div.blog-body-1__content",
-            "main div.ly_cont div.blog_title",
-            "div.bl_wysiwyg",
-        ];
+        let selectors = ["div.blog-body-1__content", "main div.ly_cont div.blog_title", "div.bl_wysiwyg"];
 
         let mut article_element = None;
         for sel_str in &selectors {

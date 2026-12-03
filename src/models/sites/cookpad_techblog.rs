@@ -50,19 +50,13 @@ impl WebSiteInterface for CookpadTechBlog {
         let feeds = match parsers::atom::parse(crate::shared::http::read_text(response).await?.as_str()) {
             Ok(feeds) => feeds,
             Err(e) => {
-                return Err(AppError::ScrapeError(format!(
-                    "Failed to parse Atom feed: {}",
-                    e
-                )));
+                return Err(AppError::ScrapeError(format!("Failed to parse Atom feed: {}", e)));
             }
         };
         let articles = feeds
             .iter()
             .map(|feed| -> AppResult<WebArticle> {
-                let updated = feed
-                    .updated
-                    .clone()
-                    .ok_or_else(|| AppError::ScrapeError("Missing updated".into()))?;
+                let updated = feed.updated.clone().ok_or_else(|| AppError::ScrapeError("Missing updated".into()))?;
                 Ok(WebArticle::new(
                     self.site_name(),
                     self.site_url().to_string(),

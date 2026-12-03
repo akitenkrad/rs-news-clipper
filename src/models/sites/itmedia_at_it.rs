@@ -62,10 +62,7 @@ impl WebSiteInterface for ITMediaAtIt {
         let feeds = match parsers::rss2::parse(crate::shared::http::read_text(response).await?.as_str()) {
             Ok(feeds) => feeds,
             Err(e) => {
-                return Err(AppError::ScrapeError(format!(
-                    "Failed to parse RSS feed: {}",
-                    e
-                )));
+                return Err(AppError::ScrapeError(format!("Failed to parse RSS feed: {}", e)));
             }
         };
         let articles = feeds
@@ -95,18 +92,13 @@ impl WebSiteInterface for ITMediaAtIt {
         let selector = match scraper::Selector::parse("#cmsBody div.inner p") {
             Ok(selector) => selector,
             Err(e) => {
-                return Err(AppError::ScrapeError(format!(
-                    "Failed to parse selector (#cmsBody div.inner p): {}",
-                    e
-                )));
+                return Err(AppError::ScrapeError(format!("Failed to parse selector (#cmsBody div.inner p): {}", e)));
             }
         };
         let article = match document.select(&selector).next() {
             Some(article) => article,
             None => {
-                return Err(AppError::ScrapeError(
-                    "Failed to parse article: #cmsBody div.inner p".to_string(),
-                ));
+                return Err(AppError::ScrapeError("Failed to parse article: #cmsBody div.inner p".to_string()));
             }
         };
         let raw_html = article.html().to_string();

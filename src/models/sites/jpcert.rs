@@ -22,17 +22,13 @@ impl JPCert {
     }
 
     fn parse_feed(&self, raw: &str) -> AppResult<Vec<WebArticle>> {
-        let feeds = parsers::rss1::parse(raw)
-            .map_err(|e| AppError::ScrapeError(format!("Failed to parse RSS feed: {e}")))?;
+        let feeds = parsers::rss1::parse(raw).map_err(|e| AppError::ScrapeError(format!("Failed to parse RSS feed: {e}")))?;
 
         feeds
             .into_iter()
             .map(|feed| {
-                let date = feed
-                    .date
-                    .ok_or_else(|| AppError::ScrapeError("Missing date".into()))?;
-                let timestamp = DateTime::parse_from_rfc3339(&date)
-                    .or_else(|_| DateTime::parse_from_str(&date, "%Y-%m-%dT%H:%M%:z"))?;
+                let date = feed.date.ok_or_else(|| AppError::ScrapeError("Missing date".into()))?;
+                let timestamp = DateTime::parse_from_rfc3339(&date).or_else(|_| DateTime::parse_from_str(&date, "%Y-%m-%dT%H:%M%:z"))?;
                 Ok(WebArticle::new(
                     self.site_name(),
                     self.site_url().to_string(),
@@ -85,10 +81,7 @@ impl WebSiteInterface for JPCert {
         let article = match document.select(&selector).next() {
             Some(article) => article,
             None => {
-                return Err(AppError::ScrapeError(format!(
-                    "Failed to find article content: {:?}",
-                    selector
-                )));
+                return Err(AppError::ScrapeError(format!("Failed to find article content: {:?}", selector)));
             }
         };
         let raw_html = article.html().to_string();
@@ -110,14 +103,7 @@ mod tests {
 
         assert!(!articles.is_empty());
         assert!(articles.iter().all(|article| !article.title.is_empty()));
-        assert!(
-            articles
-                .iter()
-                .all(|article| !article.article_url.is_empty())
-        );
-        assert_eq!(
-            site.site_url().as_str(),
-            "https://www.jpcert.or.jp/rss/jpcert.rdf"
-        );
+        assert!(articles.iter().all(|article| !article.article_url.is_empty()));
+        assert_eq!(site.site_url().as_str(), "https://www.jpcert.or.jp/rss/jpcert.rdf");
     }
 }

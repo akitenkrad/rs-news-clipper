@@ -28,16 +28,9 @@ impl Ascii {
     fn extract_article(&self, raw: &str) -> AppResult<(Html, Text)> {
         let document = scraper::Html::parse_document(raw);
         for selector_str in ARTICLE_SELECTORS {
-            let selector = scraper::Selector::parse(selector_str).map_err(|e| {
-                AppError::ScrapeError(format!(
-                    "Failed to parse article selector ({selector_str}): {e}"
-                ))
-            })?;
-            let raw_html = document
-                .select(&selector)
-                .map(|element| element.html())
-                .collect::<Vec<_>>()
-                .join("\n");
+            let selector = scraper::Selector::parse(selector_str)
+                .map_err(|e| AppError::ScrapeError(format!("Failed to parse article selector ({selector_str}): {e}")))?;
+            let raw_html = document.select(&selector).map(|element| element.html()).collect::<Vec<_>>().join("\n");
             if !raw_html.is_empty() {
                 let html = self.clean_content(&raw_html);
                 let text = html2md::rewrite_html(&html, false);
@@ -113,20 +106,9 @@ mod tests {
     fn assert_article(result: AppResult<(Html, Text)>, opening: &str) {
         let (html, text) = result.unwrap();
 
-        assert!(
-            html.len() > 500,
-            "article HTML was too short: {}",
-            html.len()
-        );
-        assert!(
-            text.len() > 500,
-            "article text was too short: {}",
-            text.len()
-        );
-        assert!(
-            text.contains(opening),
-            "missing opening sentence: {opening}"
-        );
+        assert!(html.len() > 500, "article HTML was too short: {}", html.len());
+        assert!(text.len() > 500, "article text was too short: {}", text.len());
+        assert!(text.contains(opening), "missing opening sentence: {opening}");
         assert!(!text.contains("この記事の編集者は以下の記事をオススメしています"));
     }
 
@@ -135,10 +117,7 @@ mod tests {
         let site = Ascii::default();
         let fixture = include_str!("../../../tests/fixtures/ascii_4443888.html");
 
-        assert_article(
-            site.extract_article(fixture),
-            "ARグラスは各社から新製品が登場し、選択肢が増えている。",
-        );
+        assert_article(site.extract_article(fixture), "ARグラスは各社から新製品が登場し、選択肢が増えている。");
     }
 
     #[test]
@@ -146,10 +125,7 @@ mod tests {
         let site = Ascii::default();
         let fixture = include_str!("../../../tests/fixtures/ascii_4441800.html");
 
-        assert_article(
-            site.extract_article(fixture),
-            "「ROG Xbox Ally X20」は、ROGブランド設立20周年記念モデル",
-        );
+        assert_article(site.extract_article(fixture), "「ROG Xbox Ally X20」は、ROGブランド設立20周年記念モデル");
     }
 
     #[test]
@@ -166,15 +142,11 @@ mod tests {
     #[test]
     fn extracts_ascii_elem_4446501_contents_detail_article() {
         let site = Ascii::default();
-        let fixture =
-            include_str!("../../../tests/fixtures/ascii_elem_4446501_contents_detail.html");
+        let fixture = include_str!("../../../tests/fixtures/ascii_elem_4446501_contents_detail.html");
 
         let result = site.extract_article(fixture);
         let (_, text) = result.as_ref().unwrap();
-        assert!(
-            !text.contains("関連サイト"),
-            "関連サイトの欄が本文に混ざっている"
-        );
+        assert!(!text.contains("関連サイト"), "関連サイトの欄が本文に混ざっている");
         assert_article(result, "持ち帰り弁当の「ほっともっと」は11月1日から");
     }
 }

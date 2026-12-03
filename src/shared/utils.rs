@@ -33,10 +33,7 @@ pub fn levenshtein_dist(s1: &str, s2: &str) -> usize {
     s1.chars().enumerate().for_each(|(i, c1)| {
         s2.chars().enumerate().for_each(|(j, c2)| {
             let cost = if c1 == c2 { 0 } else { 1 };
-            matrix[i + 1][j + 1] = std::cmp::min(
-                matrix[i][j + 1] + 1,
-                std::cmp::min(matrix[i + 1][j] + 1, matrix[i][j] + cost),
-            );
+            matrix[i + 1][j + 1] = std::cmp::min(matrix[i][j + 1] + 1, std::cmp::min(matrix[i + 1][j] + 1, matrix[i][j] + cost));
         });
     });
 

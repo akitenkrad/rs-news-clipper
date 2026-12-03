@@ -52,12 +52,10 @@ impl WebSiteInterface for StockmarkTechBlog {
         let post_selector = Selector::parse("#main").unwrap();
         let posts = doc.select(&post_selector);
         for post in posts {
-            let desc_selector =
-                Selector::parse("div.archive-entry-body p.entry-description").unwrap();
+            let desc_selector = Selector::parse("div.archive-entry-body p.entry-description").unwrap();
             let title_selector = Selector::parse("div.archive-entry-header").unwrap();
             let url_selector = Selector::parse("div.archive-entry-header h1 a").unwrap();
-            let date_selector =
-                Selector::parse("div.archive-entry-header div.archive-date").unwrap();
+            let date_selector = Selector::parse("div.archive-entry-header div.archive-date").unwrap();
 
             let title = match post.select(&title_selector).next() {
                 Some(elem) => elem.text().collect(),
@@ -78,22 +76,12 @@ impl WebSiteInterface for StockmarkTechBlog {
                 Some(elem) => elem.text().collect::<Vec<_>>().join(""),
                 None => continue,
             };
-            let publish_date = match DateTime::parse_from_str(
-                &format!("{} 00:00:00+0900", date_text),
-                "%Y-%m-%d %H:%M:%S%z",
-            ) {
+            let publish_date = match DateTime::parse_from_str(&format!("{} 00:00:00+0900", date_text), "%Y-%m-%d %H:%M:%S%z") {
                 Ok(date) => date.into(),
                 Err(_) => continue,
             };
 
-            let article = WebArticle::new(
-                self.site_name(),
-                self.site_url().to_string(),
-                title,
-                url,
-                desc,
-                publish_date,
-            );
+            let article = WebArticle::new(self.site_name(), self.site_url().to_string(), title, url, desc, publish_date);
             articles.push(article);
         }
         Ok(articles)
@@ -107,10 +95,7 @@ impl WebSiteInterface for StockmarkTechBlog {
         let article = match doc.select(&selector).next() {
             Some(article) => article,
             None => {
-                return Err(AppError::ScrapeError(format!(
-                    "Failed to parse article: {:?}",
-                    selector
-                )));
+                return Err(AppError::ScrapeError(format!("Failed to parse article: {:?}", selector)));
             }
         };
         let raw_html = article.html().to_string();

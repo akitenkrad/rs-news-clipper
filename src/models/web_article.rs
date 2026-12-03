@@ -159,10 +159,7 @@ fn calculate_link_density(elem: &scraper::ElementRef) -> f64 {
     }
 
     let link_selector = Selector::parse("a").unwrap();
-    let link_text_len: usize = elem
-        .select(&link_selector)
-        .map(|a| a.text().collect::<String>().len())
-        .sum();
+    let link_text_len: usize = elem.select(&link_selector).map(|a| a.text().collect::<String>().len()).sum();
 
     link_text_len as f64 / total_text.len() as f64
 }
@@ -199,23 +196,16 @@ fn calculate_content_score(elem: &scraper::ElementRef) -> f64 {
     // クラス名/ID による調整
     if let Some(class) = elem.value().attr("class") {
         let class_lower = class.to_lowercase();
-        if class_lower.contains("article")
-            || class_lower.contains("content")
-            || class_lower.contains("post")
-        {
+        if class_lower.contains("article") || class_lower.contains("content") || class_lower.contains("post") {
             score += 25.0;
         }
-        if class_lower.contains("sidebar")
-            || class_lower.contains("comment")
-            || class_lower.contains("nav")
-        {
+        if class_lower.contains("sidebar") || class_lower.contains("comment") || class_lower.contains("nav") {
             score -= 25.0;
         }
     }
     if let Some(id) = elem.value().attr("id") {
         let id_lower = id.to_lowercase();
-        if id_lower.contains("article") || id_lower.contains("content") || id_lower.contains("main")
-        {
+        if id_lower.contains("article") || id_lower.contains("content") || id_lower.contains("main") {
             score += 25.0;
         }
     }
@@ -377,9 +367,7 @@ const LOGIN_REQUIRED_MARKERS: &[&str] = &[
 /// 返り値: マーカーが1つでも含まれていれば `true`．
 pub fn detect_login_required(raw_html: &str) -> bool {
     let lower = raw_html.to_lowercase();
-    LOGIN_REQUIRED_MARKERS
-        .iter()
-        .any(|marker| lower.contains(&marker.to_lowercase()))
+    LOGIN_REQUIRED_MARKERS.iter().any(|marker| lower.contains(&marker.to_lowercase()))
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -403,14 +391,7 @@ pub struct WebArticle {
 }
 
 impl WebArticle {
-    pub fn new(
-        site_name: String,
-        site_url: String,
-        title: String,
-        article_url: String,
-        description: String,
-        timestamp: DateTime<Local>,
-    ) -> Self {
+    pub fn new(site_name: String, site_url: String, title: String, article_url: String, description: String, timestamp: DateTime<Local>) -> Self {
         let reg_cdata = Regex::new(r"<!\[CDATA\[(?<text>.+?)\]\]>").unwrap();
         let title = reg_cdata
             .captures(&title)
@@ -453,9 +434,7 @@ fn shared_client() -> &'static request::Client {
         let mut headers = request::header::HeaderMap::new();
         headers.insert(
             request::header::USER_AGENT,
-            format!("{}/{}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"))
-                .parse()
-                .unwrap(),
+            format!("{}/{}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION")).parse().unwrap(),
         );
 
         request::ClientBuilder::new()
@@ -553,11 +532,7 @@ mod tests {
             r#"<a>続きを読むには会員登録が必要です</a>"#,
         ];
         for html in cases {
-            assert!(
-                detect_login_required(html),
-                "should detect login in: {}",
-                html
-            );
+            assert!(detect_login_required(html), "should detect login in: {}", html);
         }
     }
 
@@ -571,11 +546,7 @@ mod tests {
             r#"<p>Log in to continue</p>"#,
         ];
         for html in cases {
-            assert!(
-                detect_login_required(html),
-                "should detect login in: {}",
-                html
-            );
+            assert!(detect_login_required(html), "should detect login in: {}", html);
         }
     }
 

@@ -78,11 +78,7 @@ impl WebSiteInterface for MercariEngineeringBlog {
         let document = scraper::Html::parse_document(crate::shared::http::read_text(response).await?.as_str());
 
         // Try multiple selectors for robustness (Astro migration changed the page structure)
-        let selectors = [
-            "div.page-content",
-            "main div.page-content",
-            "main section div._body_5d9ad_19",
-        ];
+        let selectors = ["div.page-content", "main div.page-content", "main section div._body_5d9ad_19"];
 
         let mut article_element = None;
         for sel_str in &selectors {

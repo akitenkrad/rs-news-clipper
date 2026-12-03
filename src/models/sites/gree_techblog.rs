@@ -81,8 +81,7 @@ impl WebSiteInterface for GreeTechBlog {
             Some(article) => article,
             None => {
                 return Err(AppError::ScrapeError(
-                    "Failed to find article content: div.site-body article div.entry-body"
-                        .to_string(),
+                    "Failed to find article content: div.site-body article div.entry-body".to_string(),
                 ));
             }
         };
