@@ -15,7 +15,7 @@ encoding_rs = "0.8.35"
 fast_html2md = "0.0.50"
 feed-parser = "2.0.1"
 indicatif = "0.18.3"
-openai-tools = { git = "https://github.com/akitenkrad/rs-openai-tools", branch = "main" }
+openai-tools = "4.0.0"
 regex = "1.12.2"
 request = { version = "0.12.24", features = ["cookies", "gzip", "brotli", "deflate"], package = "reqwest" }
 scraper = "0.24.0"
